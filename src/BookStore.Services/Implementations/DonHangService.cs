@@ -84,7 +84,8 @@ public class DonHangService : IDonHangService
 
             decimal tamTinh = 0m;
 
-            foreach (var ct in gio.CTGioHangs)
+            // Xu ly theo thu tu ma sach de hai don dong thoi khong khoa cheo nhau (deadlock).
+            foreach (var ct in gio.CTGioHangs.OrderBy(c => c.MaSach))
             {
                 var sach = sachs.FirstOrDefault(s => s.MaSach == ct.MaSach);
                 if (sach is null)
@@ -93,9 +94,19 @@ public class DonHangService : IDonHangService
                 if (sach.TrangThai == TrangThaiSach.NgungKinhDoanh)
                     return KetQua<DonHangDto>.Loi($"Sách \"{sach.TenSach}\" đã ngừng kinh doanh.", "BR09");
 
-                if (ct.SoLuong > sach.SoLuongTon)
+                // BR02 + BR03: kiem tra va tru ton trong cung mot cau UPDATE. Gia tri sach.SoLuongTon
+                // doc o tren co the da cu neu co don khac dat cung luc, nen khong dung de quyet dinh.
+                var daTru = await _db.Sach
+                    .Where(s => s.MaSach == ct.MaSach && s.SoLuongTon >= ct.SoLuong)
+                    .ExecuteUpdateAsync(u => u.SetProperty(s => s.SoLuongTon, s => s.SoLuongTon - ct.SoLuong));
+                if (daTru == 0)
+                {
+                    var conLai = await _db.Sach.AsNoTracking()
+                        .Where(s => s.MaSach == ct.MaSach).Select(s => s.SoLuongTon).FirstOrDefaultAsync();
+                    // Thoat khi chua commit nen cac sach da tru truoc do duoc hoan tac
                     return KetQua<DonHangDto>.Loi(
-                        $"Sách \"{sach.TenSach}\" chỉ còn {sach.SoLuongTon} quyển, không đủ số lượng đặt.", "BR02");
+                        $"Sách \"{sach.TenSach}\" chỉ còn {conLai} quyển, không đủ số lượng đặt.", "BR02");
+                }
 
                 // BR04: don gia duoc sao luu tai thoi diem dat hang.
                 don.CTDonHangs.Add(new CTDonHang
@@ -107,7 +118,6 @@ public class DonHangService : IDonHangService
                 });
 
                 tamTinh += sach.GiaBan * ct.SoLuong;
-                sach.SoLuongTon -= ct.SoLuong;   // BR03
             }
 
             don.TamTinh = tamTinh;
@@ -383,14 +393,10 @@ public class DonHangService : IDonHangService
 
     private async Task HoanTonKhoAsync(DonHang don)
     {
-        var maSachs = don.CTDonHangs.Select(ct => ct.MaSach).ToList();
-        var sachs = await _db.Sach.Where(s => maSachs.Contains(s.MaSach)).ToListAsync();
-
-        foreach (var ct in don.CTDonHangs)
-        {
-            var sach = sachs.FirstOrDefault(s => s.MaSach == ct.MaSach);
-            if (sach is not null) sach.SoLuongTon += ct.SoLuong;
-        }
+        // Cong thang trong CSDL de khong ghi de thay doi cua giao dich khac.
+        foreach (var ct in don.CTDonHangs.OrderBy(c => c.MaSach))
+            await _db.Sach.Where(s => s.MaSach == ct.MaSach)
+                .ExecuteUpdateAsync(u => u.SetProperty(s => s.SoLuongTon, s => s.SoLuongTon + ct.SoLuong));
     }
 
     private static DonHangDto ChuyenDoi(DonHang d, bool kemChiTiet) => new()
