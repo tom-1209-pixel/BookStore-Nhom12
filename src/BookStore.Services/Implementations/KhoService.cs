@@ -168,14 +168,10 @@ public class KhoService : IKhoService
             await using var tran = await _db.Database.BeginTransactionAsync();
             try
             {
-                var maSachs = p.CTPhieuNhaps.Select(ct => ct.MaSach).ToList();
-                var sachs = await _db.Sach.Where(s => maSachs.Contains(s.MaSach)).ToListAsync();
-
-                foreach (var ct in p.CTPhieuNhaps)
-                {
-                    var s = sachs.First(x => x.MaSach == ct.MaSach);
-                    s.SoLuongTon += ct.SoLuong;
-                }
+                // Cong thang trong CSDL de khong ghi de so ton ma don hang khac vua tru.
+                foreach (var ct in p.CTPhieuNhaps.OrderBy(c => c.MaSach))
+                    await _db.Sach.Where(s => s.MaSach == ct.MaSach)
+                        .ExecuteUpdateAsync(u => u.SetProperty(s => s.SoLuongTon, s => s.SoLuongTon + ct.SoLuong));
 
                 p.TrangThai = TrangThaiPhieuNhap.HoanThanh;
                 p.NgayHoanThanh = DateTime.Now;
