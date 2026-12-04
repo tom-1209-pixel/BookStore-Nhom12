@@ -35,11 +35,11 @@ else
                     </div>
                     <div class="mb-3">
                         <label class="form-label" for="ho-ten">Họ tên</label>
-                        <input class="form-control" id="ho-ten" name="hoTen" value="@_hoSo.HoTen" maxlength="100" required />
+                        <input class="form-control" id="ho-ten" name="hoTen" value="@_hoSo.HoTen" maxlength="100" pattern="[^0-9]+" title="Họ tên không được chứa chữ số" required />
                     </div>
                     <div class="mb-3">
                         <label class="form-label" for="sdt">Số điện thoại</label>
-                        <input class="form-control" id="sdt" name="soDienThoai" value="@_hoSo.SoDienThoai" inputmode="tel" maxlength="11" />
+                        <input class="form-control" id="sdt" name="soDienThoai" value="@_hoSo.SoDienThoai" required pattern="0[35789][0-9]{8}" title="Số di động Việt Nam: 10 chữ số, bắt đầu bằng 03, 05, 07, 08 hoặc 09" inputmode="tel" maxlength="10" />
                     </div>
                     <div class="row g-2 mb-3">
                         <div class="col-7">
@@ -111,11 +111,11 @@ else
                     <div class="row g-2">
                         <div class="col-md-6">
                             <label class="form-label" for="dc-ten">Người nhận</label>
-                            <input class="form-control" id="dc-ten" name="hoTenNguoiNhan" value="@_dangSua?.HoTenNguoiNhan" maxlength="100" required />
+                            <input class="form-control" id="dc-ten" name="hoTenNguoiNhan" value="@_dangSua?.HoTenNguoiNhan" maxlength="100" pattern="[^0-9]+" title="Họ tên không được chứa chữ số" required />
                         </div>
                         <div class="col-md-6">
                             <label class="form-label" for="dc-sdt">Số điện thoại</label>
-                            <input class="form-control" id="dc-sdt" name="soDienThoai" value="@_dangSua?.SoDienThoai" inputmode="tel" maxlength="11" required />
+                            <input class="form-control" id="dc-sdt" name="soDienThoai" value="@_dangSua?.SoDienThoai" pattern="0[35789][0-9]{8}" title="Số di động Việt Nam: 10 chữ số, bắt đầu bằng 03, 05, 07, 08 hoặc 09" inputmode="tel" maxlength="10" required />
                         </div>
                         <div class="col-12">
                             <label class="form-label" for="dc-chi-tiet">Số nhà, tên đường</label>

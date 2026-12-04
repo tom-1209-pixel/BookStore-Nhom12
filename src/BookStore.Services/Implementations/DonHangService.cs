@@ -45,6 +45,10 @@ public class DonHangService : IDonHangService
             return KetQua<DonHangDto>.Loi("Vui lòng nhập họ tên người nhận.");
         if (string.IsNullOrWhiteSpace(dto.SoDienThoaiNhan))
             return KetQua<DonHangDto>.Loi("Vui lòng nhập số điện thoại người nhận.");
+        if (!KiemTraDuLieu.LaHoTen(dto.HoTenNguoiNhan))
+            return KetQua<DonHangDto>.Loi(KiemTraDuLieu.LoiHoTen);
+        if (!KiemTraDuLieu.LaSoDiDong(dto.SoDienThoaiNhan))
+            return KetQua<DonHangDto>.Loi(KiemTraDuLieu.LoiSoDiDong);
         if (string.IsNullOrWhiteSpace(dto.DiaChiGiao))
             return KetQua<DonHangDto>.Loi("Vui lòng nhập địa chỉ giao hàng.");
 

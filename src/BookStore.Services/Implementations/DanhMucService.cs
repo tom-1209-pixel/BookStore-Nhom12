@@ -75,8 +75,11 @@ public class DanhMucService : IDanhMucService
         var ten = dto.Ten?.Trim() ?? string.Empty;
         if (ten.Length == 0) return KetQua<int>.Loi("Vui lòng nhập tên.");
         if (ten.Length > 150) return KetQua<int>.Loi("Tên không được vượt quá 150 ký tự.");
-        if (!string.IsNullOrWhiteSpace(dto.Email) && !dto.Email.Contains('@'))
-            return KetQua<int>.Loi("Email không hợp lệ.");
+        if (!string.IsNullOrWhiteSpace(dto.Email) && !KiemTraDuLieu.LaEmail(dto.Email))
+            return KetQua<int>.Loi(KiemTraDuLieu.LoiEmail);
+        if (loai is LoaiDanhMuc.NhaXuatBan or LoaiDanhMuc.NhaCungCap
+            && !string.IsNullOrWhiteSpace(dto.SoDienThoai) && !KiemTraDuLieu.LaSoToChuc(dto.SoDienThoai))
+            return KetQua<int>.Loi(KiemTraDuLieu.LoiSoToChuc);
 
         var laThem = dto.Ma <= 0;
         int ma;

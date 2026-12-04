@@ -101,8 +101,14 @@ public class TaiKhoanService : ITaiKhoanService
             return KetQua<NguoiDungDto>.Loi("Tên đăng nhập phải có ít nhất 4 ký tự.");
         if (string.IsNullOrWhiteSpace(dto.HoTen))
             return KetQua<NguoiDungDto>.Loi("Vui lòng nhập họ tên.");
-        if (string.IsNullOrWhiteSpace(dto.Email) || !dto.Email.Contains('@'))
-            return KetQua<NguoiDungDto>.Loi("Email không hợp lệ.");
+        if (!KiemTraDuLieu.LaHoTen(dto.HoTen))
+            return KetQua<NguoiDungDto>.Loi(KiemTraDuLieu.LoiHoTen);
+        if (!KiemTraDuLieu.LaEmail(dto.Email))
+            return KetQua<NguoiDungDto>.Loi(KiemTraDuLieu.LoiEmail);
+        if (string.IsNullOrWhiteSpace(dto.SoDienThoai))
+            return KetQua<NguoiDungDto>.Loi("Vui lòng nhập số điện thoại.");
+        if (!KiemTraDuLieu.LaSoDiDong(dto.SoDienThoai))
+            return KetQua<NguoiDungDto>.Loi(KiemTraDuLieu.LoiSoDiDong);
         if (dto.MatKhau.Length < 6)
             return KetQua<NguoiDungDto>.Loi("Mật khẩu phải có ít nhất 6 ký tự.");
         if (dto.MatKhau != dto.XacNhanMatKhau)
@@ -124,7 +130,7 @@ public class TaiKhoanService : ITaiKhoanService
         {
             TenDangNhap = ten,
             Email = email,
-            SoDienThoai = dto.SoDienThoai?.Trim(),
+            SoDienThoai = dto.SoDienThoai.Trim(),
             MaVaiTro = vaiTro.MaVaiTro,
             TrangThai = TrangThaiTaiKhoan.HoatDong
         };
@@ -205,9 +211,6 @@ public class TaiKhoanService : ITaiKhoanService
 
     public const int SoDiaChiToiDa = 10;
 
-    private static bool LaSoDienThoai(string? s)
-        => !string.IsNullOrWhiteSpace(s) && System.Text.RegularExpressions.Regex.IsMatch(s.Trim(), @"^0\d{9,10}$");
-
     public async Task<HoSoKhachHangDto?> LayHoSoAsync(int maKhachHang)
         => await _db.KhachHang.AsNoTracking()
             .Where(k => k.MaKhachHang == maKhachHang)
@@ -228,8 +231,11 @@ public class TaiKhoanService : ITaiKhoanService
         var hoTen = dto.HoTen?.Trim() ?? string.Empty;
         if (hoTen.Length == 0) return KetQua.Loi("Vui lòng nhập họ tên.");
         if (hoTen.Length > 100) return KetQua.Loi("Họ tên tối đa 100 ký tự.");
-        if (!string.IsNullOrWhiteSpace(dto.SoDienThoai) && !LaSoDienThoai(dto.SoDienThoai))
-            return KetQua.Loi("Số điện thoại phải gồm 10–11 chữ số và bắt đầu bằng 0.");
+        if (!KiemTraDuLieu.LaHoTen(hoTen)) return KetQua.Loi(KiemTraDuLieu.LoiHoTen);
+        if (string.IsNullOrWhiteSpace(dto.SoDienThoai))
+            return KetQua.Loi("Vui lòng nhập số điện thoại.");
+        if (!KiemTraDuLieu.LaSoDiDong(dto.SoDienThoai))
+            return KetQua.Loi(KiemTraDuLieu.LoiSoDiDong);
         if (dto.NgaySinh.HasValue && (dto.NgaySinh.Value.Date >= DateTime.Today || dto.NgaySinh.Value.Year < 1900))
             return KetQua.Loi("Ngày sinh không hợp lệ.");
         if (dto.GioiTinh is not (null or 0 or 1)) return KetQua.Loi("Giới tính không hợp lệ.");
@@ -240,7 +246,7 @@ public class TaiKhoanService : ITaiKhoanService
         kh.HoTen = hoTen;
         kh.NgaySinh = dto.NgaySinh?.Date;
         kh.GioiTinh = dto.GioiTinh;
-        kh.TaiKhoan!.SoDienThoai = string.IsNullOrWhiteSpace(dto.SoDienThoai) ? null : dto.SoDienThoai.Trim();
+        kh.TaiKhoan!.SoDienThoai = dto.SoDienThoai.Trim();
         await _db.SaveChangesAsync();
         return KetQua.Dung("Đã cập nhật thông tin cá nhân.");
     }
@@ -258,8 +264,10 @@ public class TaiKhoanService : ITaiKhoanService
         if (T(dto.HoTenNguoiNhan).Length == 0 || T(dto.DiaChiChiTiet).Length == 0 || T(dto.PhuongXa).Length == 0
             || T(dto.QuanHuyen).Length == 0 || T(dto.TinhThanh).Length == 0)
             return KetQua.Loi("Vui lòng nhập đầy đủ người nhận và địa chỉ.");
-        if (!LaSoDienThoai(dto.SoDienThoai))
-            return KetQua.Loi("Số điện thoại phải gồm 10–11 chữ số và bắt đầu bằng 0.");
+        if (!KiemTraDuLieu.LaHoTen(dto.HoTenNguoiNhan))
+            return KetQua.Loi(KiemTraDuLieu.LoiHoTen);
+        if (!KiemTraDuLieu.LaSoDiDong(dto.SoDienThoai))
+            return KetQua.Loi(KiemTraDuLieu.LoiSoDiDong);
 
         var ds = await _db.DiaChiGiaoHang.Where(d => d.MaKhachHang == maKhachHang).ToListAsync();
         DiaChiGiaoHang dc;
@@ -327,8 +335,8 @@ public class TaiKhoanService : ITaiKhoanService
     {
         const string thongBaoChung = "Nếu email đã đăng ký, một liên kết đặt lại mật khẩu đã được gửi tới hộp thư của bạn.";
 
-        if (string.IsNullOrWhiteSpace(email) || !email.Contains('@'))
-            return KetQua.Loi("Vui lòng nhập email hợp lệ.");
+        if (!KiemTraDuLieu.LaEmail(email))
+            return KetQua.Loi(KiemTraDuLieu.LoiEmail);
 
         var e = email.Trim();
         var tk = await _db.TaiKhoan.Include(x => x.KhachHang).Include(x => x.VaiTro)

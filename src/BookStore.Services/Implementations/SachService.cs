@@ -221,7 +221,7 @@ public class SachService : ISachService
         if (string.IsNullOrWhiteSpace(dto.TenSach)) return "Vui lòng nhập tên sách.";
         if (dto.TenSach.Trim().Length > 255) return "Tên sách không được vượt quá 255 ký tự.";
         if (dto.MaLoaiSach <= 0) return "Vui lòng chọn loại sách.";
-        if (dto.GiaBan < 0) return "Giá bán không được là số âm.";
+        if (dto.GiaBan <= 0) return "Giá bán phải lớn hơn 0.";
         if (dto.SoLuongTon < 0) return "Số lượng tồn không được là số âm.";
         if (dto.NguongCanhBao < 0) return "Ngưỡng cảnh báo không được là số âm.";
         if (dto.NamXuatBan.HasValue && (dto.NamXuatBan < 1900 || dto.NamXuatBan > DateTime.Now.Year + 1))

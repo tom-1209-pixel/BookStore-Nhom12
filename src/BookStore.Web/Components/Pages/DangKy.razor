@@ -14,7 +14,7 @@
 
                 <div class="mb-3">
                     <label class="form-label" for="dk-ho-ten">Họ tên <span class="text-danger">*</span></label>
-                    <input class="form-control" id="dk-ho-ten" name="hoTen" required maxlength="100" />
+                    <input class="form-control" id="dk-ho-ten" name="hoTen" required maxlength="100" pattern="[^0-9]+" title="Họ tên không được chứa chữ số" />
                 </div>
 
                 <div class="row g-3">
@@ -24,14 +24,14 @@
                         <div class="form-text">Ít nhất 4 ký tự.</div>
                     </div>
                     <div class="col-md-6 mb-3">
-                        <label class="form-label" for="dk-dt">Số điện thoại</label>
-                        <input class="form-control" id="dk-dt" name="soDienThoai" maxlength="20" />
+                        <label class="form-label" for="dk-dt">Số điện thoại <span class="text-danger">*</span></label>
+                        <input class="form-control" id="dk-dt" name="soDienThoai" required pattern="0[35789][0-9]{8}" title="Số di động Việt Nam: 10 chữ số, bắt đầu bằng 03, 05, 07, 08 hoặc 09" inputmode="tel" maxlength="10" />
                     </div>
                 </div>
 
                 <div class="mb-3">
                     <label class="form-label" for="dk-email">Email <span class="text-danger">*</span></label>
-                    <input class="form-control" id="dk-email" name="email" type="email" required maxlength="100" />
+                    <input class="form-control" id="dk-email" name="email" type="email" required maxlength="100" pattern="[^@@\s]+@@[^@@\s]+\.[^@@\s]{2,}" title="Ví dụ đúng: ten@gmail.com" />
                 </div>
 
                 <div class="row g-3">

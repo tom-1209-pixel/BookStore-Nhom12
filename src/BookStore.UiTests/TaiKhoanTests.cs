@@ -78,6 +78,7 @@ public class TaiKhoanTests : TestCoSo
     {
         await Trang.GotoAsync("/dang-ky");
         await Trang.FillAsync("#dk-ho-ten", "Nguoi Trung Ten");
+        await Trang.FillAsync("#dk-dt", "0901234567");
         await Trang.FillAsync("#dk-ten", "khachhang");
         await Trang.FillAsync("#dk-email", TenMoi() + "@example.com");
         await Trang.FillAsync("#dk-mk", "123456");
