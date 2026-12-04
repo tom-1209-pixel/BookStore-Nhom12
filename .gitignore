@@ -116,3 +116,6 @@ CK_GD2_*.zip
 # Anh bia do quan ly tai len luc chay thu; chi giu anh bia mau (ten la ISBN)
 src/AnhBia/*
 !src/AnhBia/97*.png
+
+# Log do chay-het.ps1 sinh ra
+logs/
