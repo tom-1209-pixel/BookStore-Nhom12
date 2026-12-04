@@ -72,6 +72,7 @@ public class TaiKhoanVaSachTests : CoSoKiemThu
             TenDangNhap = "khach01",
             HoTen = "Người Mới",
             Email = "nguoimoi@test.local",
+            SoDienThoai = "0911222333",
             MatKhau = "123456",
             XacNhanMatKhau = "123456"
         });
@@ -88,6 +89,7 @@ public class TaiKhoanVaSachTests : CoSoKiemThu
             TenDangNhap = "nguoimoi",
             HoTen = "Người Mới",
             Email = "nguoimoi@test.local",
+            SoDienThoai = "0911222333",
             MatKhau = "123456",
             XacNhanMatKhau = "654321"
         });

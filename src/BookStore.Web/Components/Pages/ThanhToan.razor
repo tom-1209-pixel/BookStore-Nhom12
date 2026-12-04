@@ -29,13 +29,13 @@ else
                     <div class="mb-3">
                         <label class="form-label" for="ho-ten">Họ tên người nhận <span class="text-danger">*</span></label>
                         <input class="form-control" id="ho-ten" name="hoTenNguoiNhan" required
-                               maxlength="100" value="@_hoTenMacDinh" />
+                               maxlength="100" pattern="[^0-9]+" title="Họ tên không được chứa chữ số" value="@_hoTenMacDinh" />
                     </div>
 
                     <div class="mb-3">
                         <label class="form-label" for="dien-thoai">Số điện thoại <span class="text-danger">*</span></label>
                         <input class="form-control" id="dien-thoai" name="soDienThoaiNhan" required
-                               maxlength="20" value="@_dienThoaiMacDinh" />
+                               pattern="0[35789][0-9]{8}" title="Số di động Việt Nam: 10 chữ số, bắt đầu bằng 03, 05, 07, 08 hoặc 09" inputmode="tel" maxlength="10" value="@_dienThoaiMacDinh" />
                     </div>
 
                     <div class="mb-3">

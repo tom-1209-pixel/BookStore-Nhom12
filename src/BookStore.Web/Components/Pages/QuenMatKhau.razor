@@ -17,7 +17,7 @@
                 <AntiforgeryToken />
                 <div class="mb-3">
                     <label class="form-label" for="email">Email</label>
-                    <input class="form-control" id="email" name="email" type="email" required autofocus maxlength="100" />
+                    <input class="form-control" id="email" name="email" type="email" required autofocus maxlength="100" pattern="[^@@\s]+@@[^@@\s]+\.[^@@\s]{2,}" title="Ví dụ đúng: ten@gmail.com" />
                 </div>
                 <button class="btn btn-primary w-100" type="submit">Gửi liên kết đặt lại mật khẩu</button>
             </form>

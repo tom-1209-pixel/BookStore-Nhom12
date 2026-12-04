@@ -37,8 +37,9 @@ public abstract class TestCoSo : IAsyncLifetime
     {
         var ten = TenMoi();
         await Trang.GotoAsync("/dang-ky");
-        await Trang.FillAsync("#dk-ho-ten", "Khach Thu " + ten);
+        await Trang.FillAsync("#dk-ho-ten", "Khach Thu Nghiem");
         await Trang.FillAsync("#dk-ten", ten);
+        await Trang.FillAsync("#dk-dt", "0901234567");
         await Trang.FillAsync("#dk-email", ten + "@example.com");
         await Trang.FillAsync("#dk-mk", "123456");
         await Trang.FillAsync("#dk-mk2", "123456");
